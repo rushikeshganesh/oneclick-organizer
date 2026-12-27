@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>OneClick Organizer — Clean Any Windows Folder in One Click</title>
+  <meta
+    name="description"
+    content="A fast, 100% offline Windows file organizer. Automatically sorts PDFs, Invoices, Resumes, EXIF Photos, Screenshots, Big Files, and Project folders in one click — with instant Undo."
+  >
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="dKM-YnTebW_FvSvWAEJFt_3zzjQ3IZkIkQ1zL20Ehb0">
+  <link rel="canonical" href="https://oneclick-organizer.axonlabs.workers.dev/">
+  <meta property="og:title" content="OneClick Organizer">
+  <meta property="og:description" content="Turn messy Downloads and Desktop folders spotless in one click. 100% offline, zero setup, instant Undo.">
+  <meta property="og:url" content="https://oneclick-organizer.axonlabs.workers.dev/">
+  <meta property="og:image" content="https://oneclick-organizer.axonlabs.workers.dev/assets/product_banner.webp">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OneClick Organizer — Clean Any Windows Folder in One Click">
+  <meta name="twitter:description" content="100% offline Windows file organizer. Auto-sorts Docs, Photos (EXIF), Big Files & Old Files in 1 click with Instant Undo.">
+  <meta name="twitter:image" content="https://oneclick-organizer.axonlabs.workers.dev/assets/product_banner.webp">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "OneClick Organizer",
+    "operatingSystem": "Windows 10, Windows 11",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "100% offline Windows file organizer that sorts Downloads and Desktop folders in one click with Big File tiers, EXIF photo sorting, local document classification, and Instant Undo.",
+    "url": "https://oneclick-organizer.axonlabs.workers.dev/",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Tier" },
+      { "@type": "Offer", "price": "12", "priceCurrency": "USD", "name": "Pro Lifetime" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="OneClick Organizer">
+        <img src="assets/product_icon.webp" alt="" width="34" height="34" class="brand-icon">
+        <span class="brand-text">
+          <strong>OneClick Organizer</strong>
+          <small>Windows Utility</small>
+        </span>
+      </a>
+      <nav aria-label="Primary navigation" class="nav">
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Free vs Pro</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li>
+            <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle light or dark theme">
+              <span aria-hidden="true" id="theme-icon">🌙</span>
+            </button>
+          </li>
+          <li><a href="#waitlist" class="nav-cta">Early Access</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Windows 10 &amp; 11 Utility · 100% Offline</p>
+          <h1 id="hero-heading">Organize chaotic Windows folders in one click.</h1>
+          <p class="lead">
+            Stop manually dragging hundreds of downloads into folders. OneClick Organizer sorts
+            <strong>Invoices, Resumes, Contracts, EXIF Photos, Screenshots, Big Files, and Project folders</strong>
+            automatically — <strong>100% offline</strong>, zero rules to configure, with <strong>instant Undo</strong>.
+          </p>
+          <div class="hero-actions">
+            <a href="#waitlist" class="btn btn-primary">Join Early Access</a>
+            <a href="#demo" class="btn btn-secondary">Try Interactive Demo</a>
+          </div>
+          <ul class="trust-pills" aria-label="Key highlights">
+            <li>100% Offline &amp; Private</li>
+            <li>No Subscription</li>
+            <li>Instant Multi-Step Undo</li>
+          </ul>
+        </div>
+
+        <figure class="hero-visual">
+          <img
+            src="assets/product_banner.webp"
+            alt="OneClick Organizer glassmorphic hub sorting photo, document, video, archive, and code cards into clean stacks"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            class="hero-banner"
+          >
+        </figure>
+      </div>
+    </section>
+
+    <!-- Interactive Before / After Demo -->
+    <section id="demo" class="section demo-section" aria-labelledby="demo-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="demo-heading">See it work before you download</h2>
+          <p>Click <strong>Organize Now</strong> to sort a realistic messy Downloads folder — then hit <strong>Undo Last</strong> to snap everything back.</p>
+        </div>
+
+        <div class="demo-window" id="demo-window" data-state="messy">
+          <div class="demo-titlebar">
+            <div class="demo-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="demo-path">C:\Users\Alex\Downloads</span>
+            <span class="demo-badge" id="demo-status-badge">10 unsorted items</span>
+          </div>
+
+          <div class="demo-body" id="demo-list" aria-live="polite">
+            <!-- Populated cleanly by script.js -->
+          </div>
+
+          <div class="demo-toolbar">
+            <button type="button" class="btn btn-primary" id="demo-organize-btn">Organize Now</button>
+            <button type="button" class="btn btn-secondary" id="demo-undo-btn" disabled>Undo Last</button>
+            <span class="demo-note" id="demo-note">Zero rules configured. Runs completely locally.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Walkthrough -->
+    <section id="video" class="section" aria-labelledby="video-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">60-Second Walkthrough</p>
+          <h2 id="video-heading">Watch OneClick Organizer clean a real folder</h2>
+          <p>See dry-run preview, local document &amp; photo sorting, big-file tiers, and instant Undo in action.</p>
+        </div>
+        <div style="max-width:860px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid var(--border, #e1e8f5);box-shadow:0 18px 45px -20px rgb(15 23 42 / 0.18);aspect-ratio:16/9;background:#0f172a;">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/fIYh16uqCE4"
+            title="OneClick Organizer Windows Demo Video"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            style="width:100%;height:100%;border:0;display:block;"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="features-heading">Smarter than rule-based organizers — no cloud AI needed</h2>
+          <p>Built for people who want spotless folders without writing automation scripts or uploading private files.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+            </div>
+            <h3>Reads Inside Documents</h3>
+            <p>Peeks inside randomly named PDFs, Word (<code>.docx</code>), Excel, PowerPoint, and text files offline to sort Invoices, Resumes, Contracts, Tax, Travel, Medical, and Study Notes — and logs <em>why</em> each matched.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+            </div>
+            <h3>EXIF Photos &amp; Screenshots</h3>
+            <p>Organizes camera photos by real <strong>Date Taken</strong> (<code>2026/12 - Dec</code>) and automatically isolates Windows and desktop screenshots into <code>Images/Screenshots</code>.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <h3>Big &amp; Very Big File Tiers</h3>
+            <p>Instantly separates space-hogging files into <code>Large</code>, <code>Very Big</code>, and <code>Huge (1 GB+)</code> tiers inside <code>Big Files/</code> using atomic same-drive moves with live size totals.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </div>
+            <h3>Smart Subfolder Sorting</h3>
+            <p>Keeps folder contents untouched while grouping loose subfolders into <code>Code &amp; Projects</code>, <code>Empty Folders</code>, <code>Media &amp; Photos</code>, <code>Documents</code>, <code>Big Folders</code>, and more.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </div>
+            <h3>Safety First &amp; Instant Undo</h3>
+            <p>Skips shortcuts (<code>.lnk</code>, <code>.url</code>), active downloads (<code>.crdownload</code>), and Office lock files. Never overwrites duplicates — and keeps multi-step <strong>Undo</strong> free forever.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>100% Local. Zero Accounts.</h3>
+            <p>Your files never leave your computer. No cloud uploads, no monthly AI fees, and no bloat — tested across 30 real-world user scenarios with 100% SHA-256 data integrity.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Cards: Free vs Pro -->
+    <section id="pricing" class="section pricing-section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Simple Pricing</p>
+          <h2 id="pricing-heading">Free forever for the basics. Pay once for Pro.</h2>
+          <p>No monthly subscriptions, no hidden upsells, and no cloud fees — built to beat $50+ desktop organizers.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Free Plan -->
+          <article class="plan-card" aria-labelledby="plan-free-title">
+            <div class="plan-top">
+              <div class="plan-head">
+                <h3 id="plan-free-title">Free</h3>
+                <span class="plan-pill">Forever</span>
+              </div>
+              <p class="plan-desc">Safe, effortless basic sorting for everyday Windows folders.</p>
+              <div class="plan-price">
+                <span class="price-amount">$0</span>
+                <span class="price-term">/ forever</span>
+              </div>
+            </div>
+
+            <a href="#waitlist" class="btn btn-secondary plan-btn">Get Free Version</a>
+
+            <p class="plan-list-title">What’s included</p>
+            <ul class="plan-features">
+              <li>Basic sorting into 11 file-type folders</li>
+              <li>Unlimited files &amp; no time limits</li>
+              <li>Quick presets (Downloads, Desktop, Documents)</li>
+              <li>Skips shortcuts, system &amp; active download files</li>
+              <li>Duplicate auto-rename (never overwrites)</li>
+              <li>Multi-step Undo &amp; Activity Log</li>
+              <li>Light &amp; Dark mode</li>
+            </ul>
+          </article>
+
+          <!-- Pro Plan (Featured) -->
+          <article class="plan-card plan-card-pro" aria-labelledby="plan-pro-title">
+            <div class="pro-ribbon">Best Value · One-Time</div>
+            <div class="plan-top">
+              <div class="plan-head">
+                <h3 id="plan-pro-title">Pro</h3>
+                <span class="plan-pill plan-pill-pro">Early Bird</span>
+              </div>
+              <p class="plan-desc">Full offline intelligence for documents, photos, big files &amp; folders.</p>
+              <div class="plan-price">
+                <span class="price-was">$19</span>
+                <span class="price-amount">$12</span>
+                <span class="price-term">one-time · up to 3 PCs</span>
+              </div>
+            </div>
+
+            <a href="#waitlist" class="btn btn-primary plan-btn plan-btn-pro">Claim Early-Bird Pro</a>
+
+            <p class="plan-list-title">Everything in Free, plus</p>
+            <ul class="plan-features plan-features-pro">
+              <li><span><strong>Smart content reading</strong> — detects Invoices, Resumes, Contracts, Tax, Travel &amp; Notes inside PDF, Word, Excel &amp; text</span></li>
+              <li><span><strong>EXIF Photos &amp; Screenshots</strong> — sorts photos by real Date Taken and isolates screenshots</span></li>
+              <li><span><strong>Detailed subcategories</strong> — PDFs, Spreadsheets, Code/Web, Design, RAW, Lossless &amp; more</span></li>
+              <li><span><strong>Big Files tiers</strong> — Large, Very Big &amp; Huge (1 GB+) size buckets with totals</span></li>
+              <li><span><strong>Old Files (6+ mo)</strong> — separate untouched clutter cleanly</span></li>
+              <li><span><strong>Smart subfolder sorting</strong> — Projects, Empty, Media, Docs &amp; Big Folders</span></li>
+              <li><span>Works 100% offline once activated</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <ul class="pricing-trust" aria-label="Purchase reassurance">
+          <li>No recurring subscription</li>
+          <li>Global cards &amp; UPI supported</li>
+          <li>Move license to a new PC anytime</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container narrow">
+        <div class="section-head">
+          <h2 id="faq-heading">Frequently asked questions</h2>
+        </div>
+
+        <section class="accordion" aria-label="Frequently asked questions">
+          <details>
+            <summary>Does OneClick Organizer upload my files to the cloud or use paid AI APIs?</summary>
+            <div class="faq-answer">
+              <p>No. Everything runs 100% locally on your Windows PC. Document content reading, EXIF photo dates, screenshot detection, and folder classification never send your files over the internet.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What if I don't like how it organized a folder?</summary>
+            <div class="faq-answer">
+              <p>Click <strong>Undo Last</strong>. Every organize batch saves its exact move history locally (up to 20 runs), restores every file and folder to its original location, and removes any empty folders created during that run.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Will it break my Desktop icons or coding project folders?</summary>
+            <div class="faq-answer">
+              <p>No. Windows shortcuts (<code>.lnk</code>, <code>.url</code>) are skipped by default, and folders containing markers like <code>.git</code>, <code>package.json</code>, or <code>pyproject.toml</code> are kept completely intact inside <code>Folders/Code &amp; Projects</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Is the Pro license a subscription or a one-time payment?</summary>
+            <div class="faq-answer">
+              <p>It's a one-time purchase with no monthly fees. Early-access waitlist members get first access and a founding discount when Live launch opens.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Which Windows versions are supported?</summary>
+            <div class="faq-answer">
+              <p>Windows 10 and Windows 11 (64-bit). Ships as a single standalone <code>.exe</code> — no Python or extra runtime installation required.</p>
+            </div>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <!-- Early Access / Campaign Waitlist -->
+    <section id="waitlist" class="section waitlist-section" aria-labelledby="waitlist-heading">
+      <div class="container narrow">
+        <div class="waitlist-card">
+          <p class="eyebrow">Early Access</p>
+          <h2 id="waitlist-heading">Get early access &amp; launch discount</h2>
+          <p>Be the first to try OneClick Organizer on Windows. The first 50 testers receive a founding Pro license discount (and select testers get free Pro keys in exchange for feedback).</p>
+
+          <!-- Powered by Cloudflare Workers + D1 (free, unlimited static bandwidth) -->
+          <form
+            class="waitlist-form"
+            id="waitlist-form"
+            name="waitlist"
+            method="POST"
+            novalidate
+          >
+            <p class="visually-hidden">
+              <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+            </p>
+            <label for="waitlist-email" class="visually-hidden">Email address</label>
+            <input
+              type="email"
+              id="waitlist-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              inputmode="email"
+              required
+            >
+            <button type="submit" class="btn btn-primary" id="waitlist-submit">Notify Me</button>
+          </form>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          <p class="form-hint">No spam — just one email when OneClick Organizer goes live.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/product_icon.webp" alt="" width="24" height="24" loading="lazy">
+        <span><strong>OneClick Organizer</strong> · 100% Offline Windows File Organizer</span>
+      </div>
+      <p class="footer-copy">
+        100% offline Windows utility · Free forever core tier ·
+        <a href="guides/organize-windows-downloads-folder">Downloads Guide</a> ·
+        <a href="guides/offline-alternative-to-dropit-file-juggler">DropIt Alternative</a> ·
+        <a href="guides/sort-photos-by-date-and-find-big-files-offline">EXIF &amp; Big Files</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

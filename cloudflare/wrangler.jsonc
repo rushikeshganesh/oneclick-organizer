@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oneclick-organizer",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "../website",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oneclick-waitlist",
+      "database_id": "7d4f8e06-4315-4620-a4e6-bafa27e6b5c5"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

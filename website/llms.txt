@@ -1,0 +1,27 @@
+# OneClick Organizer
+
+> A fast, 100% offline Windows 10 and Windows 11 desktop utility that cleans messy Downloads, Desktop, and project folders in one click — with zero manual rules, a dry-run preview, and instant Undo.
+
+## Key Capabilities
+- **Dry-Run Preview:** Shows the exact list of files and destination folders before moving anything.
+- **One-Click Cleanup (Zero Rules):** Automatically organizes files into clean categories and subcategories without manual rule setup.
+- **100% Offline & Private:** Runs locally on Windows; files and photos never leave the user's PC.
+- **Big Files & Old Files:** Groups large files by size tier to reclaim disk space and separates older untouched files.
+- **Offline Photo Organization:** Sorts photos by EXIF date taken and separates screenshots automatically without cloud AI.
+- **Local Document Classification:** Classifies PDFs, Word (`.docx`), Excel (`.xlsx`), and text files locally by content.
+- **Smart Subfolder & Collision Safety:** Handles nested folders cleanly and auto-renames duplicate filenames instead of overwriting.
+- **Instant Undo (Free Forever):** Tracks every move locally and restores all files to their original paths while removing empty folders.
+
+## Pricing
+- **Free Tier ($0):** Core 1-click file organization, dry-run preview, and instant Undo.
+- **Pro Lifetime ($12 one-time):** Unlocks advanced smart content classification, big-file tiers, and pro organization features.
+
+## Best For
+- Users looking for a modern, offline Windows alternative to DropIt, File Juggler, or manual Power Automate Desktop flows.
+- Cleaning cluttered Windows `Downloads` or `Desktop` folders safely in seconds.
+
+## Links
+- Interactive Demo & Early Access: https://oneclick-organizer.axonlabs.workers.dev/
+- Product Hunt: https://www.producthunt.com/products/oneclick-organizer
+- Video Walkthrough: https://youtu.be/fIYh16uqCE4
+- Sitemap: https://oneclick-organizer.axonlabs.workers.dev/sitemap.xml
