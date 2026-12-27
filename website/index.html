@@ -7,11 +7,13 @@
   <title>OneClick Organizer — Clean Any Windows Folder in One Click</title>
   <meta
     name="description"
-    content="A fast, 100% offline Windows file organizer. Automatically sorts PDFs, Invoices, Resumes, EXIF Photos, Screenshots, Big Files, and Project folders in one click — with instant Undo."
+    content="100% offline Windows file organizer. Sort messy Downloads, Photos, Big Files & Docs in 1 click with instant Undo."
   >
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="dKM-YnTebW_FvSvWAEJFt_3zzjQ3IZkIkQ1zL20Ehb0">
   <link rel="canonical" href="https://oneclick-organizer.axonlabs.workers.dev/">
+  <link rel="alternate" hreflang="en" href="https://oneclick-organizer.axonlabs.workers.dev/">
+  <link rel="alternate" hreflang="x-default" href="https://oneclick-organizer.axonlabs.workers.dev/">
   <meta property="og:title" content="OneClick Organizer">
   <meta property="og:description" content="Turn messy Downloads and Desktop folders spotless in one click. 100% offline, zero setup, instant Undo.">
   <meta property="og:url" content="https://oneclick-organizer.axonlabs.workers.dev/">
@@ -43,7 +45,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="OneClick Organizer">
-        <img src="assets/product_icon.webp" alt="" width="34" height="34" class="brand-icon">
+        <img src="assets/product_icon.webp" alt="OneClick Organizer icon" width="34" height="34" class="brand-icon">
         <span class="brand-text">
           <strong>OneClick Organizer</strong>
           <small>Windows Utility</small>
@@ -137,16 +139,23 @@
           <h2 id="video-heading">Watch OneClick Organizer clean a real folder</h2>
           <p>See dry-run preview, local document &amp; photo sorting, big-file tiers, and instant Undo in action.</p>
         </div>
-        <div style="max-width:860px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid var(--border, #e1e8f5);box-shadow:0 18px 45px -20px rgb(15 23 42 / 0.18);aspect-ratio:16/9;background:#0f172a;">
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/fIYh16uqCE4"
-            title="OneClick Organizer Windows Demo Video"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-            style="width:100%;height:100%;border:0;display:block;"
-          ></iframe>
+        <div id="video-player" style="max-width:860px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid var(--border, #e1e8f5);box-shadow:0 18px 45px -20px rgb(15 23 42 / 0.18);aspect-ratio:16/9;background:#0f172a;position:relative;">
+          <button
+            type="button"
+            id="video-play-btn"
+            aria-label="Play OneClick Organizer 60-second demo video"
+            onclick="var p=this.parentElement;p.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/fIYh16uqCE4?autoplay=1&quot; title=&quot;OneClick Organizer Windows Demo Video&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture&quot; allowfullscreen style=&quot;width:100%;height:100%;border:0;display:block;&quot;></iframe>';"
+            style="width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;position:relative;display:block;"
+          >
+            <img src="assets/product_banner.webp" alt="OneClick Organizer video walkthrough preview" width="1280" height="720" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.86);">
+            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+              <span style="background:rgba(37,99,235,0.95);color:#fff;font-weight:700;font-size:1rem;padding:0.85rem 1.5rem;border-radius:999px;box-shadow:0 10px 25px rgba(15,23,42,0.35);">▶ Watch 60s Walkthrough</span>
+            </span>
+          </button>
         </div>
+        <p style="text-align:center;margin-top:0.85rem;font-size:0.92rem;color:var(--muted);">
+          Prefer YouTube? <a href="https://youtu.be/fIYh16uqCE4" target="_blank" rel="noopener noreferrer">Watch OneClick Organizer Demo on YouTube →</a>
+        </p>
       </div>
     </section>
 
@@ -370,14 +379,15 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="assets/product_icon.webp" alt="" width="24" height="24" loading="lazy">
+        <img src="assets/product_icon.webp" alt="OneClick Organizer logo" width="24" height="24" loading="lazy">
         <span><strong>OneClick Organizer</strong> · 100% Offline Windows File Organizer</span>
       </div>
       <p class="footer-copy">
-        100% offline Windows utility · Free forever core tier ·
         <a href="guides/organize-windows-downloads-folder">Downloads Guide</a> ·
         <a href="guides/offline-alternative-to-dropit-file-juggler">DropIt Alternative</a> ·
-        <a href="guides/sort-photos-by-date-and-find-big-files-offline">EXIF &amp; Big Files</a>
+        <a href="guides/sort-photos-by-date-and-find-big-files-offline">EXIF &amp; Big Files</a> ·
+        <a href="https://youtu.be/fIYh16uqCE4" target="_blank" rel="noopener noreferrer">YouTube</a> ·
+        <a href="https://github.com/rushikeshganesh/oneclick-organizer" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </div>
   </footer>
