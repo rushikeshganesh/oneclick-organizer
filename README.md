@@ -1,6 +1,17 @@
 # OneClick Organizer
 
-A modern Windows desktop app that sorts messy folders into clean category subfolders in a single click — complete with instant undo.
+A modern, **100% offline** Windows 10 & 11 desktop app that sorts messy folders into clean category subfolders in a single click — complete with dry-run preview and instant Undo.
+
+![OneClick Organizer](assets/product_banner.png)
+
+- 👉 **Interactive Browser Demo & Early Access:** https://oneclick-organizer.axonlabs.workers.dev/
+- 🎥 **60-Second Video Walkthrough:** https://youtu.be/fIYh16uqCE4
+- 🚀 **Product Hunt:** https://www.producthunt.com/products/oneclick-organizer
+
+### Guides
+- [How to Clean a Messy Windows Downloads Folder in 1 Click](https://oneclick-organizer.axonlabs.workers.dev/guides/organize-windows-downloads-folder)
+- [Best Offline Alternative to DropIt & File Juggler](https://oneclick-organizer.axonlabs.workers.dev/guides/offline-alternative-to-dropit-file-juggler)
+- [Sort Photos by EXIF Date & Find Big Files Offline](https://oneclick-organizer.axonlabs.workers.dev/guides/sort-photos-by-date-and-find-big-files-offline)
 
 ## Features
 - **One-Click Organization by Type & Subcategory:** Sorts top-level files into clean categories (`Images`, `Documents`, `Videos`, `Audio`, `Archives`, `Disk Images`, `Installers`, `Code`, `3D & CAD`, `Fonts`, `Others`) and optional subcategories such as:
