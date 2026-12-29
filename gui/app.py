@@ -82,7 +82,7 @@ class OrganizerApp(ctk.CTk):
         ctk.set_appearance_mode("System")
         ctk.set_default_color_theme("blue")
 
-        self.license_manager = LicenseManager()
+        self.license_manager = LicenseManager(auto_trial=True)
         self.organizer = FileOrganizer(license_manager=self.license_manager)
         self.common_folders = get_common_folders()
         self._is_busy = False
@@ -684,7 +684,13 @@ class OrganizerApp(ctk.CTk):
     def _apply_license_ui(self, *, auto_enable_pro_defaults: bool = False) -> None:
         is_pro = self.license_manager.is_pro
         if is_pro:
-            label = "PRO · Demo" if self.license_manager.state.mode == "demo" else "PRO Active"
+            if self.license_manager.state.mode == "demo":
+                label = "PRO · Demo"
+            elif self.license_manager.state.mode == "trial":
+                days = self.license_manager.trial_days_left
+                label = f"PRO Trial · {days}d left"
+            else:
+                label = "PRO Active"
             self.license_btn.configure(
                 text=label,
                 fg_color=BADGE_PRO_BG,

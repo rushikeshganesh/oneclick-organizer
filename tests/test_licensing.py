@@ -232,6 +232,25 @@ class TestLicensing(unittest.TestCase):
         self.assertTrue((self.target / "Images" / "Screenshots" / "Screenshot 2026-12-22.png").exists())
         self.assertTrue((self.target / "Folders" / "Empty Folders" / "EmptySub").exists())
 
+    def test_three_day_trial_starts_and_expires(self) -> None:
+        from datetime import datetime, timedelta, timezone
+        from core.licensing import _sign_record
+
+        mgr = LicenseManager(path=self.lic_path, auto_trial=True, trial_days=3, license_check_url="")
+        self.assertTrue(mgr.is_pro)
+        self.assertEqual(mgr.state.mode, "trial")
+        self.assertEqual(mgr.trial_days_left, 3)
+
+        # Backdate trial start by 4 days and re-sign -> should expire to Free without resetting
+        data = json.loads(self.lic_path.read_text(encoding="utf-8"))
+        data["activated_at"] = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat(timespec="seconds")
+        data["sig"] = _sign_record(data)
+        self.lic_path.write_text(json.dumps(data), encoding="utf-8")
+
+        expired = LicenseManager(path=self.lic_path, auto_trial=True, trial_days=3, license_check_url="")
+        self.assertFalse(expired.is_pro)
+        self.assertEqual(expired.trial_days_left, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

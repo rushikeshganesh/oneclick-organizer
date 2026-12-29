@@ -27,8 +27,9 @@ CHECKOUT_URL = "https://test.checkout.dodopayments.com/buy/pdt_0NuhIVFux2GVYMRlk
 # 2. Switch to "https://live.dodopayments.com" when going live:
 DODO_API_BASE = "https://test.dodopayments.com"
 # 3. Set ALLOW_DEMO_KEY = False before releasing to paying customers!
-ALLOW_DEMO_KEY = True
+ALLOW_DEMO_KEY = False
 DEMO_LICENSE_KEY = "ONECLICK-DEMO-PRO"
+TRIAL_DAYS = 3
 # 4. Axon Labs block-list / active-device check endpoint (optional; fails open if offline)
 AXON_LICENSE_CHECK_URL = "https://oneclick-organizer.axonlabs.workers.dev/api/license-check"
 
@@ -117,7 +118,7 @@ class LicenseState:
     device_name: str = ""
     activated_at: str = ""
     last_validated_at: str = ""
-    mode: str = "free"  # "free", "live", or "demo"
+    mode: str = "free"  # "free", "trial", "live", or "demo"
 
     @property
     def masked_key(self) -> str:
@@ -169,15 +170,51 @@ class LicenseManager:
         *,
         api_base: str = DODO_API_BASE,
         allow_demo_key: bool = ALLOW_DEMO_KEY,
+        auto_trial: bool = False,
+        trial_days: int = TRIAL_DAYS,
         license_check_url: str = AXON_LICENSE_CHECK_URL,
         http_post: Callable[[str, dict], tuple[int, dict]] | None = None,
     ) -> None:
         self.path = Path(path) if path else default_license_path()
         self.api_base = api_base.rstrip("/")
         self.allow_demo_key = allow_demo_key
+        self.auto_trial = auto_trial
+        self.trial_days = max(1, int(trial_days))
         self.license_check_url = license_check_url.strip()
         self._http_post = http_post or _default_http_post
         self._state = self._load_state()
+        if self.auto_trial and not self.path.exists() and not self._state.is_pro:
+            self._start_trial()
+
+    def _start_trial(self) -> None:
+        """Start a signed local Pro trial on first app launch."""
+        now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        trial_state = LicenseState(
+            is_pro=True,
+            license_key="TRIAL-3-DAY",
+            instance_id="trial",
+            device_name=get_device_name(),
+            activated_at=now_iso,
+            last_validated_at=now_iso,
+            mode="trial",
+        )
+        self._save_state(trial_state)
+
+    @property
+    def trial_days_left(self) -> int:
+        """Return remaining whole/ceiling days if currently in trial mode."""
+        if not self._state.is_pro or self._state.mode != "trial" or not self._state.activated_at:
+            return 0
+        try:
+            started = datetime.fromisoformat(self._state.activated_at)
+            if started.tzinfo is None:
+                started = started.replace(tzinfo=timezone.utc)
+            rem_secs = self.trial_days * 86400 - (datetime.now(timezone.utc) - started).total_seconds()
+            if rem_secs <= 0:
+                return 0
+            return max(1, int((rem_secs + 86399) // 86400))
+        except ValueError:
+            return 0
 
     def _check_admin_blocklist(self, license_key: str, device_name: str) -> tuple[bool, str]:
         """Return (allowed, reason). Fails open on network errors so offline users aren't blocked."""
@@ -227,12 +264,23 @@ class LicenseManager:
         if not key:
             return LicenseState(is_pro=False)
 
+        activated_at = str(data.get("activated_at", ""))
+        if mode == "trial":
+            try:
+                started = datetime.fromisoformat(activated_at)
+                if started.tzinfo is None:
+                    started = started.replace(tzinfo=timezone.utc)
+                if (datetime.now(timezone.utc) - started).total_seconds() >= self.trial_days * 86400:
+                    return LicenseState(is_pro=False, mode="free")
+            except ValueError:
+                return LicenseState(is_pro=False)
+
         return LicenseState(
             is_pro=True,
             license_key=key,
             instance_id=str(data.get("instance_id", "")),
             device_name=str(data.get("device_name", "")),
-            activated_at=str(data.get("activated_at", "")),
+            activated_at=activated_at,
             last_validated_at=str(data.get("last_validated_at", "")),
             mode=mode,
         )
