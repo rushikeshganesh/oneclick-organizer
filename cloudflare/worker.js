@@ -731,8 +731,15 @@ export default {
   <tr><td align="center">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e8f5;border-radius:18px;overflow:hidden;">
       <tr><td style="background:linear-gradient(135deg,#2563eb,#0ea5e9);padding:22px 28px;color:#ffffff;">
-        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">Windows 10 &amp; 11 · 100% Offline</div>
-        <div style="font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-0.02em;">OneClick Organizer</div>
+        <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+          <td style="vertical-align:middle;padding-right:12px;">
+            <img src="https://oneclick-organizer.axonlabs.workers.dev/assets/favicon.png" alt="OneClick Organizer" width="42" height="42" style="display:block;border-radius:10px;background:#ffffff;padding:2px;">
+          </td>
+          <td style="vertical-align:middle;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">Windows 10 &amp; 11 · 100% Offline</div>
+            <div style="font-size:22px;font-weight:800;margin-top:2px;letter-spacing:-0.02em;color:#ffffff;">OneClick Organizer</div>
+          </td>
+        </tr></table>
       </td></tr>
       <tr><td style="padding:28px;">
         <h1 style="margin:0 0 10px;font-size:20px;color:#0f172a;">Confirm your email to download</h1>
