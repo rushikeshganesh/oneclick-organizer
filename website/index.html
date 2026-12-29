@@ -80,7 +80,7 @@
             automatically — <strong>100% offline</strong>, zero rules to configure, with <strong>instant Undo</strong>.
           </p>
           <div class="hero-actions">
-            <a href="https://github.com/rushikeshganesh/oneclick-organizer/releases/latest/download/OneClickOrganizer.exe" class="btn btn-primary" download>Download for Windows (3-Day Pro Trial)</a>
+            <a href="https://github.com/rushikeshganesh/oneclick-organizer/releases/latest/download/OneClickOrganizer.exe" class="btn btn-primary" data-otp-download="1" download>Download for Windows (3-Day Pro Trial)</a>
             <a href="#demo" class="btn btn-secondary">Try Interactive Demo</a>
           </div>
           <ul class="trust-pills" aria-label="Key highlights">
@@ -243,7 +243,7 @@
               </div>
             </div>
 
-            <a href="https://github.com/rushikeshganesh/oneclick-organizer/releases/latest/download/OneClickOrganizer.exe" class="btn btn-secondary plan-btn" download>Download Free + 3-Day Trial</a>
+            <a href="https://github.com/rushikeshganesh/oneclick-organizer/releases/latest/download/OneClickOrganizer.exe" class="btn btn-secondary plan-btn" data-otp-download="1" download>Download Free + 3-Day Trial</a>
 
             <p class="plan-list-title">What’s included</p>
             <ul class="plan-features">
@@ -391,6 +391,27 @@
       </p>
     </div>
   </footer>
+
+  <dialog id="otp-dialog" aria-labelledby="otp-title" style="max-width:430px;width:calc(100% - 2rem);border:1px solid var(--border, #e1e8f5);border-radius:18px;padding:1.5rem;background:var(--surface, #fff);color:var(--text, #0f172a);box-shadow:0 24px 60px -15px rgba(15,23,42,0.28);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+      <h2 id="otp-title" style="margin:0;font-size:1.2rem;">Verify Email to Download</h2>
+      <button type="button" id="otp-close" aria-label="Close" style="border:0;background:transparent;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--muted, #5b6b84);padding:0.2rem 0.45rem;">&times;</button>
+    </div>
+    <p style="margin:0 0 1rem;font-size:0.92rem;color:var(--muted, #5b6b84);">Enter your email to get a 6-digit verification code and unlock your <strong>OneClickOrganizer.exe</strong> download (includes 3-Day Pro Trial).</p>
+
+    <form id="otp-email-form" style="display:flex;flex-direction:column;gap:0.65rem;">
+      <input type="email" id="otp-email" placeholder="you@example.com" required autocomplete="email" style="width:100%;font-size:16px;padding:0.68rem 0.85rem;border:1px solid var(--border, #cbd5e1);border-radius:10px;background:var(--surface, #fff);color:var(--text, #0f172a);">
+      <button type="submit" class="btn btn-primary" id="otp-send-btn" style="width:100%;">Send 6-Digit Code</button>
+    </form>
+
+    <form id="otp-code-form" style="display:none;flex-direction:column;gap:0.65rem;">
+      <input type="text" id="otp-code" placeholder="Enter 6-digit code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" style="width:100%;font-size:18px;letter-spacing:0.22em;text-align:center;font-weight:700;padding:0.68rem 0.85rem;border:1px solid var(--border, #cbd5e1);border-radius:10px;background:var(--surface, #fff);color:var(--text, #0f172a);">
+      <button type="submit" class="btn btn-primary" id="otp-verify-btn" style="width:100%;">Verify &amp; Download .exe</button>
+      <button type="button" id="otp-back-btn" class="btn btn-secondary" style="width:100%;">Use a different email</button>
+    </form>
+
+    <p id="otp-status" role="status" aria-live="polite" style="margin:0.85rem 0 0;font-size:0.88rem;min-height:1.2em;color:var(--muted, #5b6b84);"></p>
+  </dialog>
 
   <script src="script.js" defer></script>
 </body>

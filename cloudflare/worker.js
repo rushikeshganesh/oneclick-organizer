@@ -19,6 +19,18 @@
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SITE_ORIGIN = "https://oneclick-organizer.axonlabs.workers.dev";
+const EXE_DOWNLOAD_URL = "https://github.com/rushikeshganesh/oneclick-organizer/releases/latest/download/OneClickOrganizer.exe";
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function generateOtp6() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -298,14 +310,24 @@ const ADMIN_HTML = `<!DOCTYPE html>
       </div>
 
       <div class="card">
-        <h2>Interested Users (Waitlist)</h2>
+        <h2>Interested Users &amp; Verified Emails</h2>
         <div class="tbl-wrap">
           <table>
-            <thead><tr><th>Email</th><th>Signed Up (UTC)</th><th>Action</th></tr></thead>
+            <thead><tr><th>Email</th><th>Status</th><th>Signed Up (UTC)</th><th>Action</th></tr></thead>
             <tbody id="tb-waitlist"></tbody>
           </table>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Free OTP Email Sender (Google Apps Script) <small id="mailer-status" style="font-weight:400;color:var(--muted)"></small></h2>
+      <form id="mailer-form" class="form-row">
+        <input id="m-url" placeholder="https://script.google.com/macros/s/.../exec" required style="flex:2;min-width:260px">
+        <input id="m-sec" placeholder="Shared secret (optional)" style="flex:1;min-width:160px">
+        <button type="submit" class="btn btn-primary">Save Mailer</button>
+      </form>
+      <div id="mailer-msg" style="font-size:0.84rem;color:var(--ok);"></div>
     </div>
   </div>
 
@@ -416,9 +438,12 @@ const ADMIN_HTML = `<!DOCTYPE html>
 
       lastWaitlist = d.waitlist || [];
       document.getElementById("tb-waitlist").innerHTML = lastWaitlist.map(w =>
-        "<tr><td>" + esc(w.email) + "</td><td>" + esc(w.created_at) + "</td>" +
+        "<tr><td>" + esc(w.email) + "</td>" +
+        "<td>" + (w.verified ? "<span class='pill pill-ok'>Verified</span>" : "<span class='pill'>Waitlist</span>") + "</td>" +
+        "<td>" + esc(w.created_at) + "</td>" +
         "<td><button class='btn btn-danger' onclick=\\"quickBlock('email','" + esc(w.email) + "')\\">Block</button></td></tr>"
-      ).join("") || "<tr><td colspan='3'>No signups yet.</td></tr>";
+      ).join("") || "<tr><td colspan='4'>No signups yet.</td></tr>";
+      document.getElementById("mailer-status").textContent = d.mailerConfigured ? "Connected ✅" : "Not configured yet";
 
       document.getElementById("tb-sources").innerHTML = (d.sources || []).map(s =>
         "<tr><td>" + esc(s.source) + "</td><td>" + esc(s.device) + "</td><td><strong>" + s.hits + "</strong></td></tr>"
@@ -470,6 +495,23 @@ const ADMIN_HTML = `<!DOCTYPE html>
 
     document.getElementById("seo-run-btn").addEventListener("click", async () => {
       await api("/api/admin/seo-audit", { method: "POST" });
+      await loadStats();
+    });
+
+    document.getElementById("mailer-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("mailer-msg");
+      msgEl.textContent = "Saving...";
+      await api("/api/admin/mailer", {
+        method: "POST",
+        body: JSON.stringify({
+          url: document.getElementById("m-url").value.trim(),
+          secret: document.getElementById("m-sec").value.trim(),
+        }),
+      });
+      document.getElementById("m-url").value = "";
+      document.getElementById("m-sec").value = "";
+      msgEl.textContent = "OTP mailer saved!";
       await loadStats();
     });
 
@@ -603,6 +645,108 @@ export default {
       }
     }
 
+    // Send 6-digit OTP via free Google Apps Script mailer
+    if (url.pathname === "/api/otp/send" && request.method === "POST") {
+      try {
+        const body = await request.json().catch(() => null);
+        const email = String(body?.email || "").trim().toLowerCase();
+        if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+          return json({ ok: false, error: "Please enter a valid email address." }, 400);
+        }
+
+        const [urlRow, secRow, prevOtp] = await env.DB.batch([
+          env.DB.prepare("SELECT value FROM app_settings WHERE key = 'otp_mailer_url' LIMIT 1"),
+          env.DB.prepare("SELECT value FROM app_settings WHERE key = 'otp_mailer_secret' LIMIT 1"),
+          env.DB.prepare("SELECT last_sent_at FROM email_otps WHERE email = ? LIMIT 1").bind(email),
+        ]);
+
+        const mailerUrl = String(env.OTP_MAILER_URL || urlRow.results?.[0]?.value || "").trim();
+        const mailerSecret = String(env.OTP_MAILER_SECRET || secRow.results?.[0]?.value || "").trim();
+        if (!mailerUrl) {
+          return json({ ok: false, error: "Email verification is not configured yet. Please check back shortly." }, 503);
+        }
+
+        const now = Date.now();
+        const lastSent = Number(prevOtp.results?.[0]?.last_sent_at || 0);
+        if (lastSent && now - lastSent < 45000) {
+          return json({ ok: false, error: "Please wait 45 seconds before requesting another code." }, 429);
+        }
+
+        const code = generateOtp6();
+        const codeHash = await sha256Hex(`${email}:${code}`);
+        const expiresAt = now + 10 * 60 * 1000;
+
+        await env.DB.prepare(
+          `INSERT INTO email_otps (email, code_hash, expires_at, attempts, last_sent_at)
+           VALUES (?, ?, ?, 0, ?)
+           ON CONFLICT(email) DO UPDATE SET
+             code_hash = excluded.code_hash,
+             expires_at = excluded.expires_at,
+             attempts = 0,
+             last_sent_at = excluded.last_sent_at`
+        ).bind(email, codeHash, expiresAt, now).run();
+
+        const mailResp = await fetch(mailerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ to: email, code, secret: mailerSecret }),
+        });
+        const mailData = await mailResp.json().catch(() => ({}));
+        if (!mailResp.ok || mailData.ok === false) {
+          return json({ ok: false, error: "Could not send verification email right now." }, 502);
+        }
+
+        return json({ ok: true });
+      } catch {
+        return json({ ok: false, error: "Could not send verification code." }, 500);
+      }
+    }
+
+    // Verify 6-digit OTP -> mark email verified in D1 -> return download URL
+    if (url.pathname === "/api/otp/verify" && request.method === "POST") {
+      try {
+        const body = await request.json().catch(() => null);
+        const email = String(body?.email || "").trim().toLowerCase();
+        const code = String(body?.code || "").trim();
+        if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
+          return json({ ok: false, error: "Enter a valid email and 6-digit code." }, 400);
+        }
+
+        const row = await env.DB.prepare(
+          "SELECT code_hash, expires_at, attempts FROM email_otps WHERE email = ? LIMIT 1"
+        ).bind(email).first();
+
+        if (!row) {
+          return json({ ok: false, error: "No active code found. Please request a new code." }, 400);
+        }
+        if (Date.now() > Number(row.expires_at)) {
+          await env.DB.prepare("DELETE FROM email_otps WHERE email = ?").bind(email).run();
+          return json({ ok: false, error: "Code expired. Please request a new one." }, 400);
+        }
+        if (Number(row.attempts) >= 5) {
+          return json({ ok: false, error: "Too many wrong attempts. Please request a new code." }, 429);
+        }
+
+        const expectedHash = await sha256Hex(`${email}:${code}`);
+        if (expectedHash !== row.code_hash) {
+          await env.DB.prepare("UPDATE email_otps SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
+          return json({ ok: false, error: "Incorrect code. Please try again." }, 400);
+        }
+
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM email_otps WHERE email = ?").bind(email),
+          env.DB.prepare(
+            `INSERT INTO waitlist (email, source, verified) VALUES (?, 'download-otp', 1)
+             ON CONFLICT(email) DO UPDATE SET verified = 1`
+          ).bind(email),
+        ]);
+
+        return json({ ok: true, downloadUrl: EXE_DOWNLOAD_URL });
+      } catch {
+        return json({ ok: false, error: "Verification failed." }, 500);
+      }
+    }
+
     if (url.pathname === "/api/license-check" && request.method === "POST") {
       try {
         const body = await request.json().catch(() => ({}));
@@ -681,7 +825,7 @@ export default {
           env.DB.prepare("SELECT COALESCE(page_views,0) AS pv FROM traffic_daily WHERE day = ?").bind(today),
           env.DB.prepare("SELECT COUNT(*) AS c FROM purchases"),
           env.DB.prepare("SELECT COUNT(*) AS c FROM blocked_users"),
-          env.DB.prepare("SELECT id, email, created_at FROM waitlist ORDER BY id DESC LIMIT 200"),
+          env.DB.prepare("SELECT id, email, verified, created_at FROM waitlist ORDER BY id DESC LIMIT 200"),
           env.DB.prepare("SELECT source, device, SUM(hits) AS hits FROM traffic_sources WHERE day >= date('now','-14 day') GROUP BY source, device ORDER BY hits DESC LIMIT 30"),
           env.DB.prepare("SELECT id, license_key, customer_email, amount_display, status, device_name, last_seen_at, created_at FROM purchases ORDER BY id DESC LIMIT 200"),
           env.DB.prepare("SELECT id, kind, value, reason, created_at FROM blocked_users ORDER BY id DESC LIMIT 200"),
@@ -690,6 +834,7 @@ export default {
           env.DB.prepare("SELECT country, region, SUM(hits) AS hits FROM traffic_geo WHERE day >= date('now','-30 day') GROUP BY country, region ORDER BY hits DESC LIMIT 25"),
           env.DB.prepare("SELECT day, ttfb_ms, html_kb, seo_score, notes FROM seo_audits ORDER BY day DESC LIMIT 14"),
         ]);
+        const mailerSetting = await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'otp_mailer_url' LIMIT 1").first();
 
         const blockedSet = new Set(
           (blkList.results || [])
@@ -718,6 +863,7 @@ export default {
           countries: countryList.results || [],
           regions: regionList.results || [],
           seoAudits: seoList.results || [],
+          mailerConfigured: Boolean(env.OTP_MAILER_URL || mailerSetting?.value),
           waitlist: wlList.results || [],
           sources: srcList.results || [],
           purchases,
@@ -728,6 +874,24 @@ export default {
       if (url.pathname === "/api/admin/seo-audit" && request.method === "POST") {
         const result = await runSeoAndPerfAudit(env, url.origin);
         return json({ ok: true, audit: result });
+      }
+
+      if (url.pathname === "/api/admin/mailer" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const mailerUrl = String(body.url || "").trim();
+        const secret = String(body.secret || "").trim();
+        if (!mailerUrl.startsWith("https://")) {
+          return json({ ok: false, error: "Valid HTTPS Google Apps Script URL required." }, 400);
+        }
+        await env.DB.batch([
+          env.DB.prepare(
+            "INSERT INTO app_settings (key, value) VALUES ('otp_mailer_url', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+          ).bind(mailerUrl),
+          env.DB.prepare(
+            "INSERT INTO app_settings (key, value) VALUES ('otp_mailer_secret', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+          ).bind(secret),
+        ]);
+        return json({ ok: true });
       }
 
       if (url.pathname === "/api/admin/block" && request.method === "POST") {

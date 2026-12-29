@@ -170,3 +170,104 @@ form.addEventListener("submit", async (event) => {
     submitBtn.textContent = "Notify Me";
   }
 });
+
+// Email OTP Download Gate
+(function initOtpDownloadModal() {
+  const dlg = document.getElementById("otp-dialog");
+  if (!dlg || typeof dlg.showModal !== "function") return;
+
+  const emailForm = document.getElementById("otp-email-form");
+  const codeForm = document.getElementById("otp-code-form");
+  const otpEmail = document.getElementById("otp-email");
+  const otpCode = document.getElementById("otp-code");
+  const sendBtn = document.getElementById("otp-send-btn");
+  const verifyBtn = document.getElementById("otp-verify-btn");
+  const backBtn = document.getElementById("otp-back-btn");
+  const closeBtn = document.getElementById("otp-close");
+  const otpStatus = document.getElementById("otp-status");
+
+  document.querySelectorAll("[data-otp-download]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      otpStatus.textContent = "";
+      otpStatus.style.color = "";
+      emailForm.style.display = "flex";
+      codeForm.style.display = "none";
+      dlg.showModal();
+      otpEmail.focus();
+    });
+  });
+
+  closeBtn.addEventListener("click", () => dlg.close());
+  backBtn.addEventListener("click", () => {
+    codeForm.style.display = "none";
+    emailForm.style.display = "flex";
+    otpStatus.textContent = "";
+    otpEmail.focus();
+  });
+
+  emailForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = otpEmail.value.trim();
+    otpStatus.style.color = "";
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending code...";
+    try {
+      const resp = await fetch("/api/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || "Could not send code right now.");
+      }
+      emailForm.style.display = "none";
+      codeForm.style.display = "flex";
+      otpCode.value = "";
+      otpStatus.style.color = "#059669";
+      otpStatus.textContent = "Code sent! Check your inbox (and spam folder) for the 6-digit OTP.";
+      otpCode.focus();
+    } catch (err) {
+      otpStatus.style.color = "#dc2626";
+      otpStatus.textContent = err.message || "Failed to send OTP.";
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send 6-Digit Code";
+    }
+  });
+
+  codeForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = otpEmail.value.trim();
+    const code = otpCode.value.trim();
+    otpStatus.style.color = "";
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "Verifying...";
+    try {
+      const resp = await fetch("/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok || !data.downloadUrl) {
+        throw new Error(data.error || "Invalid or expired code.");
+      }
+      otpStatus.style.color = "#059669";
+      otpStatus.innerHTML = 'Verified! Starting download... <a href="' + data.downloadUrl + '" style="font-weight:700;">Click here if it didn\'t start</a>.';
+      const a = document.createElement("a");
+      a.href = data.downloadUrl;
+      a.download = "OneClickOrganizer.exe";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (err) {
+      otpStatus.style.color = "#dc2626";
+      otpStatus.textContent = err.message || "Verification failed.";
+    } finally {
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = "Verify & Download .exe";
+    }
+  });
+})();
