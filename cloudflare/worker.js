@@ -725,8 +725,28 @@ export default {
               sender: { name: "OneClick Organizer", email: brevoSender },
               to: [{ email }],
               subject: "OneClick Organizer — Your verification code",
-              textContent: `Your 6-digit OneClick Organizer verification code is: ${code}\n\nThis code expires in 10 minutes.`,
-              htmlContent: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:0 auto;color:#0f172a;"><h2 style="margin:0 0 12px;font-size:18px;">OneClick Organizer</h2><p style="margin:0 0 14px;font-size:14px;line-height:1.5;">Use this 6-digit verification code to start your Windows download:</p><div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 18px;background:#eff4fc;border-radius:10px;display:inline-block;color:#1d4ed8;">${code}</div><p style="margin:16px 0 0;font-size:12px;color:#5b6b84;">Expires in 10 minutes. If you did not request this, you can safely ignore this email.</p></div>`,
+              textContent: `OneClick Organizer\n\nUse this 6-digit verification code to download OneClick Organizer for Windows (includes 3-Day Pro Trial):\n\n${code}\n\nThis code expires in 10 minutes. If you didn't request this download, you can safely ignore this email.\n\nhttps://oneclick-organizer.axonlabs.workers.dev/`,
+              htmlContent: `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f6f8fd;font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f8fd;padding:32px 16px;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e8f5;border-radius:18px;overflow:hidden;">
+      <tr><td style="background:linear-gradient(135deg,#2563eb,#0ea5e9);padding:22px 28px;color:#ffffff;">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">Windows 10 &amp; 11 · 100% Offline</div>
+        <div style="font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-0.02em;">OneClick Organizer</div>
+      </td></tr>
+      <tr><td style="padding:28px;">
+        <h1 style="margin:0 0 10px;font-size:20px;color:#0f172a;">Confirm your email to download</h1>
+        <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#475569;">Enter this 6-digit verification code on the website to unlock <strong>OneClickOrganizer.exe</strong> (includes your automatic <strong>3-Day Pro Trial</strong>):</p>
+        <div style="text-align:center;margin:22px 0;">
+          <span style="display:inline-block;background:#eff4fc;border:1px solid #bfdbfe;border-radius:14px;padding:16px 28px;font-family:Consolas,'Courier New',monospace;font-size:34px;font-weight:800;letter-spacing:8px;color:#1d4ed8;">${code}</span>
+        </div>
+        <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#64748b;">This code expires in <strong>10 minutes</strong>. If you didn't request this download, you can safely ignore this email.</p>
+        <hr style="border:0;border-top:1px solid #e2e8f0;margin:20px 0 14px;">
+        <p style="margin:0;font-size:12px;color:#94a3b8;">OneClick Organizer · Clean messy folders in 1 click · <a href="https://oneclick-organizer.axonlabs.workers.dev/" style="color:#2563eb;text-decoration:none;">Visit website</a></p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table></body></html>`,
             }),
           });
           if (!brResp.ok) {
