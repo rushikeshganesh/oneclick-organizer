@@ -321,11 +321,16 @@ const ADMIN_HTML = `<!DOCTYPE html>
     </div>
 
     <div class="card">
-      <h2>Free OTP Email Sender (Google Apps Script) <small id="mailer-status" style="font-weight:400;color:var(--muted)"></small></h2>
+      <h2>Free OTP Email Sender (Brevo 300/day Free or Apps Script) <small id="mailer-status" style="font-weight:400;color:var(--muted)"></small></h2>
+      <form id="brevo-form" class="form-row">
+        <input id="br-key" placeholder="Brevo API Key (xkeysib-...)" required style="flex:2;min-width:220px">
+        <input id="br-email" placeholder="Verified Sender Email (e.g. you@gmail.com)" required style="flex:1;min-width:200px">
+        <button type="submit" class="btn btn-primary">Save Brevo</button>
+      </form>
       <form id="mailer-form" class="form-row">
-        <input id="m-url" placeholder="https://script.google.com/macros/s/.../exec" required style="flex:2;min-width:260px">
+        <input id="m-url" placeholder="Or Google Apps Script URL: https://script.google.com/macros/s/.../exec" required style="flex:2;min-width:260px">
         <input id="m-sec" placeholder="Shared secret (optional)" style="flex:1;min-width:160px">
-        <button type="submit" class="btn btn-primary">Save Mailer</button>
+        <button type="submit" class="btn">Save Script</button>
       </form>
       <div id="mailer-msg" style="font-size:0.84rem;color:var(--ok);"></div>
     </div>
@@ -443,7 +448,7 @@ const ADMIN_HTML = `<!DOCTYPE html>
         "<td>" + esc(w.created_at) + "</td>" +
         "<td><button class='btn btn-danger' onclick=\\"quickBlock('email','" + esc(w.email) + "')\\">Block</button></td></tr>"
       ).join("") || "<tr><td colspan='4'>No signups yet.</td></tr>";
-      document.getElementById("mailer-status").textContent = d.mailerConfigured ? "Connected ✅" : "Not configured yet";
+      document.getElementById("mailer-status").textContent = d.mailerProvider ? ("Connected: " + d.mailerProvider) : (d.mailerConfigured ? "Connected ✅" : "Not configured yet");
 
       document.getElementById("tb-sources").innerHTML = (d.sources || []).map(s =>
         "<tr><td>" + esc(s.source) + "</td><td>" + esc(s.device) + "</td><td><strong>" + s.hits + "</strong></td></tr>"
@@ -495,6 +500,24 @@ const ADMIN_HTML = `<!DOCTYPE html>
 
     document.getElementById("seo-run-btn").addEventListener("click", async () => {
       await api("/api/admin/seo-audit", { method: "POST" });
+      await loadStats();
+    });
+
+    document.getElementById("brevo-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("mailer-msg");
+      msgEl.textContent = "Saving Brevo...";
+      await api("/api/admin/mailer", {
+        method: "POST",
+        body: JSON.stringify({
+          provider: "brevo",
+          apiKey: document.getElementById("br-key").value.trim(),
+          senderEmail: document.getElementById("br-email").value.trim(),
+        }),
+      });
+      document.getElementById("br-key").value = "";
+      document.getElementById("br-email").value = "";
+      msgEl.textContent = "Brevo primary-inbox mailer saved!";
       await loadStats();
     });
 
@@ -654,15 +677,19 @@ export default {
           return json({ ok: false, error: "Please enter a valid email address." }, 400);
         }
 
-        const [urlRow, secRow, prevOtp] = await env.DB.batch([
+        const [urlRow, secRow, brKeyRow, brEmailRow, prevOtp] = await env.DB.batch([
           env.DB.prepare("SELECT value FROM app_settings WHERE key = 'otp_mailer_url' LIMIT 1"),
           env.DB.prepare("SELECT value FROM app_settings WHERE key = 'otp_mailer_secret' LIMIT 1"),
+          env.DB.prepare("SELECT value FROM app_settings WHERE key = 'brevo_api_key' LIMIT 1"),
+          env.DB.prepare("SELECT value FROM app_settings WHERE key = 'brevo_sender_email' LIMIT 1"),
           env.DB.prepare("SELECT last_sent_at FROM email_otps WHERE email = ? LIMIT 1").bind(email),
         ]);
 
+        const brevoKey = String(env.BREVO_API_KEY || brKeyRow.results?.[0]?.value || "").trim();
+        const brevoSender = String(env.BREVO_SENDER_EMAIL || brEmailRow.results?.[0]?.value || "").trim();
         const mailerUrl = String(env.OTP_MAILER_URL || urlRow.results?.[0]?.value || "").trim();
         const mailerSecret = String(env.OTP_MAILER_SECRET || secRow.results?.[0]?.value || "").trim();
-        if (!mailerUrl) {
+        if (!(brevoKey && brevoSender) && !mailerUrl) {
           return json({ ok: false, error: "Email verification is not configured yet. Please check back shortly." }, 503);
         }
 
@@ -686,14 +713,35 @@ export default {
              last_sent_at = excluded.last_sent_at`
         ).bind(email, codeHash, expiresAt, now).run();
 
-        const mailResp = await fetch(mailerUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ to: email, code, secret: mailerSecret }),
-        });
-        const mailData = await mailResp.json().catch(() => ({}));
-        if (!mailResp.ok || mailData.ok === false) {
-          return json({ ok: false, error: "Could not send verification email right now." }, 502);
+        if (brevoKey && brevoSender) {
+          const brResp = await fetch("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "api-key": brevoKey,
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              sender: { name: "OneClick Organizer", email: brevoSender },
+              to: [{ email }],
+              subject: "OneClick Organizer — Your verification code",
+              textContent: `Your 6-digit OneClick Organizer verification code is: ${code}\n\nThis code expires in 10 minutes.`,
+              htmlContent: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:0 auto;color:#0f172a;"><h2 style="margin:0 0 12px;font-size:18px;">OneClick Organizer</h2><p style="margin:0 0 14px;font-size:14px;line-height:1.5;">Use this 6-digit verification code to start your Windows download:</p><div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 18px;background:#eff4fc;border-radius:10px;display:inline-block;color:#1d4ed8;">${code}</div><p style="margin:16px 0 0;font-size:12px;color:#5b6b84;">Expires in 10 minutes. If you did not request this, you can safely ignore this email.</p></div>`,
+            }),
+          });
+          if (!brResp.ok) {
+            return json({ ok: false, error: "Could not send verification email right now." }, 502);
+          }
+        } else {
+          const mailResp = await fetch(mailerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ to: email, code, secret: mailerSecret }),
+          });
+          const mailData = await mailResp.json().catch(() => ({}));
+          if (!mailResp.ok || mailData.ok !== true) {
+            return json({ ok: false, error: "Could not send verification email right now." }, 502);
+          }
         }
 
         return json({ ok: true });
@@ -835,6 +883,7 @@ export default {
           env.DB.prepare("SELECT day, ttfb_ms, html_kb, seo_score, notes FROM seo_audits ORDER BY day DESC LIMIT 14"),
         ]);
         const mailerSetting = await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'otp_mailer_url' LIMIT 1").first();
+        const brevoSetting = await env.DB.prepare("SELECT value FROM app_settings WHERE key = 'brevo_api_key' LIMIT 1").first();
 
         const blockedSet = new Set(
           (blkList.results || [])
@@ -863,7 +912,8 @@ export default {
           countries: countryList.results || [],
           regions: regionList.results || [],
           seoAudits: seoList.results || [],
-          mailerConfigured: Boolean(env.OTP_MAILER_URL || mailerSetting?.value),
+          mailerConfigured: Boolean(env.BREVO_API_KEY || brevoSetting?.value || env.OTP_MAILER_URL || mailerSetting?.value),
+          mailerProvider: (env.BREVO_API_KEY || brevoSetting?.value) ? "Brevo (Primary Inbox)" : ((env.OTP_MAILER_URL || mailerSetting?.value) ? "Google Apps Script" : ""),
           waitlist: wlList.results || [],
           sources: srcList.results || [],
           purchases,
@@ -878,6 +928,22 @@ export default {
 
       if (url.pathname === "/api/admin/mailer" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
+        if (body.provider === "brevo") {
+          const apiKey = String(body.apiKey || "").trim();
+          const senderEmail = String(body.senderEmail || "").trim().toLowerCase();
+          if (!apiKey || !EMAIL_RE.test(senderEmail)) {
+            return json({ ok: false, error: "Valid Brevo API key and sender email required." }, 400);
+          }
+          await env.DB.batch([
+            env.DB.prepare(
+              "INSERT INTO app_settings (key, value) VALUES ('brevo_api_key', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+            ).bind(apiKey),
+            env.DB.prepare(
+              "INSERT INTO app_settings (key, value) VALUES ('brevo_sender_email', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+            ).bind(senderEmail),
+          ]);
+          return json({ ok: true });
+        }
         const mailerUrl = String(body.url || "").trim();
         const secret = String(body.secret || "").trim();
         if (!mailerUrl.startsWith("https://")) {
